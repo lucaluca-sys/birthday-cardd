@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marouan • A Golden Chapter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root { --gold: #d4af37; }
+        body { font-family: 'Inter', sans-serif; background:#0a0a0a; color:#f5f5f5; overflow:hidden; height:100vh; margin:0; }
+        .serif { font-family: 'Playfair Display', serif; }
+        .scene { position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; opacity:0; transition:opacity 1s; }
+        .scene.active { display:flex; opacity:1; }
+        .gold-text { color:var(--gold); text-shadow:0 0 40px rgba(212,175,55,0.7); }
+        .glow { box-shadow:0 0 50px rgba(212,175,55,0.5); }
+        .envelope { width:300px; height:220px; background:linear-gradient(135deg,#d4af37,#b8972e); position:relative; cursor:pointer; box-shadow:0 30px 60px -15px rgba(0,0,0,0.8); }
+        .envelope::before { content:''; position:absolute; inset:0; background:linear-gradient(transparent, rgba(255,255,255,0.35)); clip-path:polygon(50% 48%, 0 100%, 100% 100%); transition:clip-path 1.4s; }
+        .envelope.open::before { clip-path:polygon(50% 0%, 0 0%, 100% 0%); }
+        .letter {
+            display:none;
+            width: 90%;
+            max-width: 720px;
+            background:#111;
+            border:2px solid #d4af37;
+            padding: 2.5rem;
+            line-height: 1.85;
+            box-shadow:0 0 70px rgba(212,175,55,0.4);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Scene 1 -->
+<div id="scene1" class="scene active">
+  <div class="text-center px-6">
+    <h1 class="text-6xl md:text-7xl serif gold-text mb-8">MAROUAN</h1>
+    <div id="typing1" class="text-2xl md:text-3xl text-white/90 min-h-[140px]"></div>
+    <button onclick="nextScene(2)" class="mt-10 px-12 py-5 border-2 border-[#d4af37] text-[#d4af37] hover:bg-[#d4af37] hover:text-black text-xl rounded-full glow">CONTINUE</button>
+  </div>
+</div>
+
+<!-- Scene 2 -->
+<div id="scene2" class="scene">
+  <div class="text-center px-6 max-w-xl">
+    <h2 class="serif text-5xl gold-text mb-12">May this year bring you...</h2>
+    <div id="wishes" class="space-y-6 text-2xl text-white/80"></div>
+    <button onclick="nextScene(3)" class="mt-16 px-12 py-5 border-2 border-[#d4af37] text-[#d4af37] hover:bg-[#d4af37] hover:text-black text-xl rounded-full glow">ONE MORE THING…</button>
+  </div>
+</div>
+
+<!-- Scene 3 -->
+<div id="scene3" class="scene">
+  <div class="text-center relative">
+    <div id="confetti" class="absolute inset-0 pointer-events-none"></div>
+    <h1 class="serif text-7xl md:text-8xl gold-text">HAPPY BIRTHDAY</h1>
+    <h2 class="text-6xl md:text-7xl font-light mb-10">MAROUAN</h2>
+    <p class="text-lg text-white/70">This page exists for only one reason: to celebrate you.</p>
+    <button onclick="nextScene(4)" class="mt-12 px-12 py-5 border-2 border-[#d4af37] text-[#d4af37] hover:bg-[#d4af37] hover:text-black text-xl rounded-full glow">OPEN YOUR LETTER</button>
+  </div>
+</div>
+
+<!-- Scene 4 -->
+<div id="scene4" class="scene">
+  <div class="flex flex-col items-center w-full px-4">
+    <div id="envelope" class="envelope flex items-center justify-center" onclick="openEnvelope()">
+      <i class="fa-solid fa-envelope text-8xl text-black/30"></i>
+    </div>
+    <div id="letter" class="letter text-left mt-8">
+      <div class="text-[#d4af37] text-3xl serif mb-8 text-center">Dear Marouan,</div>
+      <div id="letter-content" class="text-white/90 text-[17px] leading-relaxed"></div>
+    </div>
+    <button id="final-button" onclick="nextScene(5)" class="hidden mt-12 px-12 py-5 border-2 border-[#d4af37] text-[#d4af37] hover:bg-[#d4af37] hover:text-black text-xl rounded-full glow">FINAL SURPRISE</button>
+  </div>
+</div>
+
+<!-- Scene 5 -->
+<div id="scene5" class="scene">
+  <canvas id="stars" class="absolute inset-0"></canvas>
+  <div class="relative z-10 text-center px-6">
+    <p class="text-3xl text-white/80 mb-12">"No matter where life takes you, never forget how special you are."</p>
+    <h1 class="serif text-7xl md:text-8xl gold-text">HAPPY BIRTHDAY,<br>MAROUAN ✨</h1>
+  </div>
+</div>
+
+<script>
+let currentScene = 1;
+
+function nextScene(n) {
+  document.getElementById(`scene${currentScene}`).classList.remove('active');
+  currentScene = n;
+  document.getElementById(`scene${n}`).classList.add('active');
+  if (n === 3) setTimeout(launchConfetti, 300);
+  if (n === 5) setTimeout(initStars, 400);
+}
+
+function typeText(el, txt, speed=28, cb) {
+  let i=0; el.innerHTML='';
+  let int = setInterval(()=>{
+    if(i < txt.length){
+      el.innerHTML += txt[i]==='\n' ? '<br>' : txt[i];
+      i++;
+    } else { clearInterval(int); if(cb) cb(); }
+  }, speed);
+}
+
+function showWishes(){
+  const cont = document.getElementById('wishes');
+  const list = ["Happiness that never fades","Success that feels earned","Peace that stays with you","Good health every day","Beautiful memories to cherish","Endless smiles and laughter","Countless blessings"];
+  list.forEach((w,i)=>{ 
+    setTimeout(()=>{ 
+      let d=document.createElement('div'); d.textContent=w; d.style.opacity=0; cont.appendChild(d);
+      setTimeout(()=>d.style.opacity=1,100);
+    }, i*380);
+  });
+}
+
+function openEnvelope(){
+  const env = document.getElementById('envelope');
+  env.classList.add('open');
+  setTimeout(()=>{
+    env.style.display='none';
+    document.getElementById('letter').style.display='block';
+    
+    const fullLetter = `Happy Birthday, Marouan! ✨
+
+I hope this year brings you nothing but happiness, success, peace, and beautiful moments that make you smile every day.
+
+May you continue to grow, learn, and shine brightly like the stars, never losing the kindness and positive energy that make you special.
+
+One of the things I truly admire about you is your character. You are a genuinely kind person, always respectful, thoughtful, and willing to help others. Your advice has helped me more than you probably realize, and your words often come at exactly the right moment.
+
+I hope you achieve every goal you set for yourself and that every challenge you face becomes another step toward something even greater. May your faith continue to guide you, strengthen you, and bring you peace throughout your journey.
+
+Never stop believing in yourself, because you have so much potential and so many great things waiting ahead of you.
+
+And most importantly, stay the person you are today: humble, caring, genuine, and inspiring.
+
+Thank you for your friendship, for your advice, for your support, and for being such a good person.
+
+Wishing you an unforgettable birthday and a year filled with blessings, happiness, and success.
+
+Happy Birthday once again, Marouan. May all the good you bring to others return to you many times over. 🤍`;
+
+    typeText(document.getElementById('letter-content'), fullLetter, 28, ()=>{
+      document.getElementById('final-button').classList.remove('hidden');
+    });
+  }, 1000);
+}
+
+function launchConfetti(){ 
+  const c = document.getElementById('confetti');
+  for(let i=0;i<70;i++){
+    let d=document.createElement('div');
+    d.textContent='✨';
+    d.style.position='absolute';
+    d.style.left = Math.random()*100+'vw';
+    d.style.animation = `fall ${3+Math.random()*4}s linear forwards`;
+    c.appendChild(d);
+    setTimeout(()=>d.remove(),8000);
+  }
+}
+
+function initStars(){ 
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize(); window.addEventListener('resize',resize);
+  class Star { constructor(){this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.size=Math.random()*2.5+1; this.speed=Math.random()*0.5+0.2;} update(){this.y+=this.speed; if(this.y>canvas.height)this.y=0;} draw(){ctx.fillStyle='#d4af37'; ctx.fillRect(this.x,this.y,this.size,this.size);} }
+  for(let i=0;i<180;i++) stars.push(new Star());
+  function anim(){ ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{s.update();s.draw();}); requestAnimationFrame(anim); }
+  anim();
+}
+
+function createParticles(){
+  for(let i=0;i<30;i++){
+    let p = document.createElement('div');
+    p.style.position='absolute'; p.style.width='5px'; p.style.height='5px'; p.style.background='#d4af37'; p.style.borderRadius='50%';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.animation = `floatParticle ${15+Math.random()*15}s linear infinite`;
+    p.style.animationDelay = '-'+Math.random()*15+'s';
+    document.body.appendChild(p);
+  }
+}
+
+window.onload = () => {
+  createParticles();
+  setTimeout(() => typeText(document.getElementById('typing1'), "Today is not just another day… It’s the day someone amazing came into this world."), 600);
+  const obs = new MutationObserver(() => { if(document.getElementById('scene2').classList.contains('active')) showWishes(); });
+  obs.observe(document.getElementById('scene2'), {attributes:true});
+};
+
+const style = document.createElement('style');
+style.innerHTML = `@keyframes fall{to{transform:translateY(120vh) rotate(720deg);opacity:0;}} @keyframes floatParticle{0%{transform:translateY(110vh) scale(1);}100%{transform:translateY(-100vh) scale(0.4);}}`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
